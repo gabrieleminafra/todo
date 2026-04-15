@@ -4,6 +4,7 @@
 # project_key: NOKEY
 # tracking_system: file-system
 # story_location: {project-root}/_bmad-output/implementation-artifacts
+# last status change: 1-2-backend-todos-table-list-endpoint-error-envelope → done (code review clean)
 
 # STATUS DEFINITIONS:
 # ==================
@@ -36,6 +37,7 @@
 
 generated: 2026-04-15
 last_updated: 2026-04-15
+# last story-status update: 1-2-backend-todos-table-list-endpoint-error-envelope → done
 project: todo
 project_key: NOKEY
 tracking_system: file-system
@@ -45,7 +47,7 @@ development_status:
   # Epic 1: Foundation & Viewing Todos
   epic-1: in-progress
   1-1-monorepo-bootstrap-running-skeleton: done
-  1-2-backend-todos-table-list-endpoint-error-envelope: backlog
+  1-2-backend-todos-table-list-endpoint-error-envelope: done
   1-3-frontend-list-rendering-with-empty-loading-error-states: backlog
   epic-1-retrospective: optional
 
