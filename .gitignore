@@ -1,0 +1,54 @@
+# --- System Files ---
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+
+# --- Dependency Management ---
+# Ignoriamo le dipendenze in ogni pacchetto del monorepo
+node_modules/
+jspm_packages/
+.pnp/
+.pnp.js
+
+# --- Bmad & Build Artifacts ---
+# Cartelle di output comuni per React e Fastify
+dist/
+build/
+.next/
+out/
+.cache/
+
+# Specifici per Bmad (se genera file di configurazione locale o cache)
+_bmad/
+bin/
+obj/
+
+# --- Environment & Secrets ---
+# Mai committare le chiavi API o le config di database
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env.json
+
+# --- Testing & Coverage ---
+coverage/
+.nyc_output/
+*.lcov
+
+# --- IDEs & Editors ---
+.vscode/*
+.claude/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# --- Optional: Turborepo / Nx ---
+# Se usi orchestratori per il monorepo
+.turbo/
+.nx/
