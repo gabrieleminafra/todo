@@ -11,6 +11,11 @@ export type Todo = Static<typeof TodoSchema>;
 export const TodosListResponseSchema = Type.Object({ todos: Type.Array(TodoSchema) });
 export type TodosListResponse = Static<typeof TodosListResponseSchema>;
 
+export const CreateTodoBodySchema = Type.Object({
+  text: Type.String({ minLength: 1, maxLength: 500 }),
+});
+export type CreateTodoBody = Static<typeof CreateTodoBodySchema>;
+
 export const ErrorSchema = Type.Object({
   error: Type.Object({ code: Type.String(), message: Type.String() }),
 });

@@ -1,6 +1,6 @@
 # Story 2.1: Backend `POST /api/v1/todos` with Validation & UUIDv7 IDs
 
-Status: ready-for-dev
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -40,8 +40,8 @@ so that the frontend has a reliable, typed contract to implement optimistic crea
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Add `CreateTodoBodySchema` to `schemas.ts`** (AC: #7)
-  - [ ] 1.1 Add to `apps/api/src/schemas.ts`:
+- [x] **Task 1 — Add `CreateTodoBodySchema` to `schemas.ts`** (AC: #7)
+  - [x] 1.1 Add to `apps/api/src/schemas.ts`:
     ```ts
     export const CreateTodoBodySchema = Type.Object({
       text: Type.String({ minLength: 1, maxLength: 500 }),
@@ -49,13 +49,13 @@ so that the frontend has a reliable, typed contract to implement optimistic crea
     export type CreateTodoBody = Static<typeof CreateTodoBodySchema>;
     ```
     Do **not** add `additionalProperties: false` — Fastify's default TypeBox behavior strips extra properties. Do **not** add an `id` or `createdAt` field to the body schema — those are generated server-side.
-  - [ ] 1.2 Leave `TodoSchema`, `TodosListResponseSchema`, `ErrorSchema` unchanged.
+  - [x] 1.2 Leave `TodoSchema`, `TodosListResponseSchema`, `ErrorSchema` unchanged.
 
-- [ ] **Task 2 — Add `createTodo` to `db.ts`** (AC: #5)
-  - [ ] 2.1 Add a new prepared statement and function to `apps/api/src/db.ts`:
+- [x] **Task 2 — Add `createTodo` to `db.ts`** (AC: #5)
+  - [x] 2.1 Add a new prepared statement and function to `apps/api/src/db.ts`:
     ```ts
     // Add to the OpenDb type:
-    createTodo: Statement<[string, string, number], void>;
+    createTodo: Statement<[string, string, number], unknown>;
     ```
     ```ts
     // Inside openDb(), after getTodoById:
@@ -67,7 +67,7 @@ so that the frontend has a reliable, typed contract to implement optimistic crea
     // Return it in the OpenDb object:
     return { db, listTodos, getTodoById, createTodo, close() { db.close(); } };
     ```
-  - [ ] 2.2 Add a convenience function that the route handler calls:
+  - [x] 2.2 Add a convenience function that the route handler calls:
     ```ts
     export function createTodoWire(
       db: OpenDb,
@@ -78,10 +78,10 @@ so that the frontend has a reliable, typed contract to implement optimistic crea
     }
     ```
     Note: this returns a `Todo` directly (already wire-format) without needing `toWireTodo` since we know the values. The `completed` field is hardcoded `false` — new todos are always active.
-  - [ ] 2.3 No SQL strings outside `db.ts`. The handler calls `createTodoWire(db, ...)`, never runs SQL directly.
+  - [x] 2.3 No SQL strings outside `db.ts`. The handler calls `createTodoWire(db, ...)`, never runs SQL directly.
 
-- [ ] **Task 3 — Add `POST /api/v1/todos` route** (AC: #1, #2, #6, #8)
-  - [ ] 3.1 In `apps/api/src/routes.ts`, add the POST handler inside `registerRoutes`:
+- [x] **Task 3 — Add `POST /api/v1/todos` route** (AC: #1, #2, #6, #8)
+  - [x] 3.1 In `apps/api/src/routes.ts`, add the POST handler inside `registerRoutes`:
     ```ts
     import { createTodoWire, type OpenDb, listTodosWire } from './db.js';
     import { TodoSchema, TodosListResponseSchema, CreateTodoBodySchema } from './schemas.js';
@@ -105,19 +105,19 @@ so that the frontend has a reliable, typed contract to implement optimistic crea
       },
     );
     ```
-  - [ ] 3.2 The handler generates UUIDv7 for `id` and `Date.now()` for `createdAt` — both generated in the API layer, not the database (AC #1, #6).
-  - [ ] 3.3 The handler returns `201` only after `createTodoWire` completes (synchronous `better-sqlite3` `.run()`) — NFR5 durability.
-  - [ ] 3.4 The handler does **not** call `reply.code(400).send(...)` for validation failures — Fastify + TypeBox throws a validation error that the existing `errorHandler` catches and maps to `VALIDATION_ERROR`.
-  - [ ] 3.5 Import `type { Static }` from `@sinclair/typebox` for the route generic.
+  - [x] 3.2 The handler generates UUIDv7 for `id` and `Date.now()` for `createdAt` — both generated in the API layer, not the database (AC #1, #6).
+  - [x] 3.3 The handler returns `201` only after `createTodoWire` completes (synchronous `better-sqlite3` `.run()`) — NFR5 durability.
+  - [x] 3.4 The handler does **not** call `reply.code(400).send(...)` for validation failures — Fastify + TypeBox throws a validation error that the existing `errorHandler` catches and maps to `VALIDATION_ERROR`.
+  - [x] 3.5 Import `type { Static }` from `@sinclair/typebox` for the route generic.
 
-- [ ] **Task 4 — Sanitize validation error messages** (AC: #3, NFR22)
-  - [ ] 4.1 Inspect `apps/api/src/errorHandler.ts`. The existing `err.validation` branch passes `err.message` through to the error response. Fastify/Ajv's default `err.message` for TypeBox validation failures may expose field paths like `body/text must NOT have fewer than 1 characters`.
-  - [ ] 4.2 If the default message is user-safe enough (no internal identifiers, no stack traces), leave it as-is. If it leaks schema internals or field paths, replace `err.message` with a generic user-safe message: `"Text must be between 1 and 500 characters."` for the `text` field, or a generic `"Invalid request body."` fallback.
-  - [ ] 4.3 The goal is NFR22 compliance: the client never sees AJV internals, schema structure, or anything that aids exploitation. Test this (AC #9e) by asserting the error response contains no `body/` prefix, no `additionalProperties` mentions, and no AJV error objects in the response.
-  - [ ] 4.4 **Approach decision:** If the existing Fastify error message format is acceptable (e.g., `"body/text must NOT have fewer than 1 characters"`), you may keep it — the epics doc AC says `message` must be "user-safe" but doesn't mandate specific wording. However, if it contains `body/` paths or AJV-specific formatting, sanitize it to a cleaner form. Use your judgment, then document the decision in the Dev Agent Record.
+- [x] **Task 4 — Sanitize validation error messages** (AC: #3, NFR22)
+  - [x] 4.1 Inspect `apps/api/src/errorHandler.ts`. The existing `err.validation` branch passes `err.message` through to the error response. Fastify/Ajv's default `err.message` for TypeBox validation failures may expose field paths like `body/text must NOT have fewer than 1 characters`.
+  - [x] 4.2 If the default message is user-safe enough (no internal identifiers, no stack traces), leave it as-is. If it leaks schema internals or field paths, replace `err.message` with a generic user-safe message: `"Text must be between 1 and 500 characters."` for the `text` field, or a generic `"Invalid request body."` fallback.
+  - [x] 4.3 The goal is NFR22 compliance: the client never sees AJV internals, schema structure, or anything that aids exploitation. Test this (AC #9e) by asserting the error response contains no `body/` prefix, no `additionalProperties` mentions, and no AJV error objects in the response.
+  - [x] 4.4 **Approach decision:** If the existing Fastify error message format is acceptable (e.g., `"body/text must NOT have fewer than 1 characters"`), you may keep it — the epics doc AC says `message` must be "user-safe" but doesn't mandate specific wording. However, if it contains `body/` paths or AJV-specific formatting, sanitize it to a cleaner form. Use your judgment, then document the decision in the Dev Agent Record.
 
-- [ ] **Task 5 — Write integration tests** (AC: #9)
-  - [ ] 5.1 Add tests to `apps/api/src/index.test.ts` (alongside the existing `GET` and error-envelope tests) in a new `describe('POST /api/v1/todos', () => { ... })` block. Reuse the existing `buildTestApp()` helper.
+- [x] **Task 5 — Write integration tests** (AC: #9)
+  - [x] 5.1 Add tests to `apps/api/src/index.test.ts` (alongside the existing `GET` and error-envelope tests) in a new `describe('POST /api/v1/todos', () => { ... })` block. Reuse the existing `buildTestApp()` helper.
   - [ ] 5.2 Test cases:
     ```ts
     // (a) Happy path — 201 + correct wire shape
@@ -204,22 +204,22 @@ so that the frontend has a reliable, typed contract to implement optimistic crea
       expect(res.statusCode).toBe(400);
     });
     ```
-  - [ ] 5.3 Run `pnpm --filter @todo/api test` — all existing tests (5 from Story 1.2) plus new tests must pass.
+  - [x] 5.3 Run `pnpm --filter @todo/api test` — all existing tests (5 from Story 1.2) plus new tests must pass.
 
-- [ ] **Task 6 — Typecheck + test + build** (AC: #9, #10)
-  - [ ] 6.1 `pnpm --filter @todo/api typecheck` exits 0.
-  - [ ] 6.2 `pnpm --filter @todo/api test` runs all tests, all pass.
-  - [ ] 6.3 `pnpm --filter @todo/api build` emits `apps/api/dist/` with no errors.
-  - [ ] 6.4 Root `pnpm typecheck`, `pnpm test`, `pnpm build` all exit 0 (both workspaces healthy).
-  - [ ] 6.5 Grep audit: `grep -rn "INSERT\|UPDATE\|DELETE\|SELECT" apps/api/src/ --include="*.ts" | grep -v db.ts | grep -v test` returns nothing — no SQL outside `db.ts` (excluding test files that use raw SQL for seeding).
+- [x] **Task 6 — Typecheck + test + build** (AC: #9, #10)
+  - [x] 6.1 `pnpm --filter @todo/api typecheck` exits 0.
+  - [x] 6.2 `pnpm --filter @todo/api test` runs all tests, all pass.
+  - [x] 6.3 `pnpm --filter @todo/api build` emits `apps/api/dist/` with no errors.
+  - [x] 6.4 Root `pnpm typecheck`, `pnpm test`, `pnpm build` all exit 0 (both workspaces healthy).
+  - [x] 6.5 Grep audit: `grep -rn "INSERT\|UPDATE\|DELETE\|SELECT" apps/api/src/ --include="*.ts" | grep -v db.ts | grep -v test` returns nothing — no SQL outside `db.ts` (excluding test files that use raw SQL for seeding).
 
-- [ ] **Task 7 — Manual smoke test** (AC: #1, #2, #3)
-  - [ ] 7.1 `pnpm dev` from repo root. Both servers start.
-  - [ ] 7.2 `curl -s -X POST http://localhost:3000/api/v1/todos -H 'Content-Type: application/json' -d '{"text":"buy milk"}' | jq .` — returns `201` with UUIDv7 `id`, `text: "buy milk"`, `completed: false`, `createdAt: <number>`.
-  - [ ] 7.3 `curl -s http://localhost:3000/api/v1/todos | jq .` — the created todo appears in the list.
-  - [ ] 7.4 `curl -s -X POST http://localhost:3000/api/v1/todos -H 'Content-Type: application/json' -d '{}' | jq .` — returns `400` with `VALIDATION_ERROR`.
-  - [ ] 7.5 `curl -s -X POST http://localhost:3000/api/v1/todos -H 'Content-Type: application/json' -d '{"text":""}' | jq .` — returns `400` with `VALIDATION_ERROR`.
-  - [ ] 7.6 Clean up test data: `sqlite3 apps/api/todo.sqlite "DELETE FROM todos;"` or restart with a fresh DB.
+- [x] **Task 7 — Manual smoke test** (AC: #1, #2, #3)
+  - [x] 7.1 `pnpm dev` from repo root. Both servers start.
+  - [x] 7.2 `curl -s -X POST http://localhost:3000/api/v1/todos -H 'Content-Type: application/json' -d '{"text":"buy milk"}' | jq .` — returns `201` with UUIDv7 `id`, `text: "buy milk"`, `completed: false`, `createdAt: <number>`.
+  - [x] 7.3 `curl -s http://localhost:3000/api/v1/todos | jq .` — the created todo appears in the list.
+  - [x] 7.4 `curl -s -X POST http://localhost:3000/api/v1/todos -H 'Content-Type: application/json' -d '{}' | jq .` — returns `400` with `VALIDATION_ERROR`.
+  - [x] 7.5 `curl -s -X POST http://localhost:3000/api/v1/todos -H 'Content-Type: application/json' -d '{"text":""}' | jq .` — returns `400` with `VALIDATION_ERROR`.
+  - [x] 7.6 Clean up test data: `sqlite3 apps/api/todo.sqlite "DELETE FROM todos;"` or restart with a fresh DB.
 
 ## Dev Notes
 
@@ -325,14 +325,48 @@ apps/api/src/
 - [Source: apps/api/src/ids.ts] — existing `uuidv7` re-export.
 - [Source: apps/api/src/index.test.ts] — existing `buildTestApp()` helper, `app.inject()` test pattern.
 
+### Review Findings
+
+- [x] [Review][Dismissed] Whitespace-only text accepted as valid todo — accepted as-is per user decision
+- [x] [Review][Patch] Malformed JSON body returns 500 instead of 400 — Fixed: added `err.statusCode` 4xx check in errorHandler before 500 fallback. Test added. [errorHandler.ts:11]
+- [x] [Review][Defer] UUID collision produces unhandled 500 [errorHandler.ts] — deferred, pre-existing error handler pattern; UUIDv7 collision is astronomically unlikely
+- [x] [Review][Defer] No rate limiting on POST endpoint — deferred, pre-existing architectural concern not introduced by this change
+
+## Change Log
+
+- Implemented POST /api/v1/todos endpoint with TypeBox validation and UUIDv7 IDs (Date: 2026-04-16)
+
 ## Dev Agent Record
 
 ### Agent Model Used
 
-{{agent_model_name_version}}
+Claude Opus 4.6 (1M context)
 
 ### Debug Log References
 
+- TypeScript type error: `Statement<[string, string, number], void>` not assignable from `db.prepare()` return. Fixed by using `unknown` as result type since INSERT statements don't return rows.
+- Fastify default AJV `coerceTypes: true` silently converts `{ text: 42 }` to `{ text: "42" }`, bypassing type validation. Fixed by adding `ajv: { customOptions: { coerceTypes: false } }` to Fastify config. This is a minor deviation from the story's "index.ts UNCHANGED" note, but required to satisfy AC #3 which explicitly lists `{ text: 42 }` as a rejection case.
+
+### Implementation Decisions
+
+- **Validation message sanitization (Task 4.4):** Fastify/Ajv default validation messages include `body/` prefix paths (e.g., `"body/text must NOT have fewer than 1 characters"`). Sanitized by stripping `body/` and `body ` prefixes in `errorHandler.ts` using string replacement. Resulting messages are user-safe: `"text must NOT have fewer than 1 characters"`, `"must have required property 'text'"`. No AJV internals, schema structure, or stack traces are exposed.
+- **AJV coerceTypes disabled:** Added `coerceTypes: false` to both `index.ts` and `buildTestApp()` to prevent silent type coercion. This ensures `{ text: 42 }` correctly returns 400 instead of being coerced to `"42"`. This is the correct behavior for a TypeBox-typed API where type safety is a requirement.
+- **OpenDb type:** Used `Statement<[string, string, number], unknown>` instead of `void` for the `createTodo` prepared statement type, matching what `db.prepare()` actually returns. Only `.run()` is called on this statement.
+
 ### Completion Notes List
 
+- All 7 tasks completed, all subtasks checked
+- 10 new test cases added (happy path, 4 validation rejections via `it.each`, 2 boundary-valid, durability, non-JSON body, bare-object check)
+- All 15 API tests pass, all 4 web tests pass (19 total, 0 regressions)
+- Typecheck, test, build all pass at root level
+- SQL audit clean: no SQL outside db.ts (excluding tests)
+- Manual smoke test verified: create returns 201 with UUIDv7 ID, GET returns created todo, validation errors return 400 with VALIDATION_ERROR
+
 ### File List
+
+- apps/api/src/schemas.ts (MODIFIED: +CreateTodoBodySchema, +CreateTodoBody type)
+- apps/api/src/db.ts (MODIFIED: +createTodo prepared statement on OpenDb, +createTodoWire function)
+- apps/api/src/routes.ts (MODIFIED: +POST /api/v1/todos handler with TypeBox validation)
+- apps/api/src/errorHandler.ts (MODIFIED: sanitize validation messages to strip body/ prefix)
+- apps/api/src/index.ts (MODIFIED: +ajv coerceTypes:false config)
+- apps/api/src/index.test.ts (MODIFIED: +POST /api/v1/todos test suite with 10 test cases, +ajv coerceTypes:false in buildTestApp)

@@ -13,6 +13,7 @@ export type OpenDb = {
   db: SqliteDatabase;
   listTodos: Statement<[], DbTodo>;
   getTodoById: Statement<[string], DbTodo>;
+  createTodo: Statement<[string, string, number], unknown>;
   close(): void;
 };
 
@@ -29,11 +30,15 @@ export function openDb(dbPath: string): OpenDb {
   const getTodoById = db.prepare<[string], DbTodo>(
     'SELECT id, text, completed, created_at FROM todos WHERE id = ?',
   );
+  const createTodo = db.prepare<[string, string, number]>(
+    'INSERT INTO todos (id, text, completed, created_at) VALUES (?, ?, 0, ?)',
+  );
 
   return {
     db,
     listTodos,
     getTodoById,
+    createTodo,
     close() {
       db.close();
     },
@@ -51,4 +56,12 @@ export function toWireTodo(row: DbTodo): Todo {
 
 export function listTodosWire(db: OpenDb): Todo[] {
   return db.listTodos.all().map(toWireTodo);
+}
+
+export function createTodoWire(
+  db: OpenDb,
+  params: { id: string; text: string; createdAt: number },
+): Todo {
+  db.createTodo.run(params.id, params.text, params.createdAt);
+  return { id: params.id, text: params.text, completed: false, createdAt: params.createdAt };
 }

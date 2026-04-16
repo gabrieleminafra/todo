@@ -5,7 +5,10 @@ import { openDb } from './db.js';
 import { registerRoutes } from './routes.js';
 import { errorHandler } from './errorHandler.js';
 
-const app = Fastify({ logger: true }).withTypeProvider<TypeBoxTypeProvider>();
+const app = Fastify({
+  logger: true,
+  ajv: { customOptions: { coerceTypes: false } },
+}).withTypeProvider<TypeBoxTypeProvider>();
 
 await app.register(helmet);
 

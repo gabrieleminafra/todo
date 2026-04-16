@@ -8,7 +8,10 @@ import { errorHandler } from './errorHandler.js';
 import { uuidv7 } from './ids.js';
 
 async function buildTestApp(): Promise<{ app: FastifyInstance; db: OpenDb }> {
-  const app = Fastify({ logger: false }).withTypeProvider<TypeBoxTypeProvider>();
+  const app = Fastify({
+    logger: false,
+    ajv: { customOptions: { coerceTypes: false } },
+  }).withTypeProvider<TypeBoxTypeProvider>();
   const db = openDb(':memory:');
 
   // Test-only routes — never registered in production index.ts / routes.ts
@@ -122,5 +125,126 @@ describe('error envelope (AC #6)', () => {
       error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred.' },
     });
     expect(res.payload).not.toContain('kaboom');
+  });
+});
+
+describe('POST /api/v1/todos', () => {
+  let ctx: { app: FastifyInstance; db: OpenDb };
+
+  beforeEach(async () => {
+    ctx = await buildTestApp();
+  });
+
+  afterEach(async () => {
+    ctx.db.close();
+    await ctx.app.close();
+  });
+
+  it('creates a todo and returns 201 with correct wire shape (AC #1)', async () => {
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/todos',
+      payload: { text: 'buy milk' },
+    });
+    expect(res.statusCode).toBe(201);
+    const body = res.json();
+    expect(typeof body.id).toBe('string');
+    expect(body.text).toBe('buy milk');
+    expect(body.completed).toBe(false);
+    expect(typeof body.createdAt).toBe('number');
+    expect(Math.abs(body.createdAt - Date.now())).toBeLessThan(5000);
+  });
+
+  it.each([
+    ['missing text', {}],
+    ['empty text', { text: '' }],
+    ['text too long', { text: 'a'.repeat(501) }],
+    ['wrong type', { text: 42 }],
+  ] as const)('rejects %s with 400 VALIDATION_ERROR (AC #3)', async (_label, payload) => {
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/todos',
+      payload,
+    });
+    expect(res.statusCode).toBe(400);
+    const body = res.json();
+    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(typeof body.error.message).toBe('string');
+    // NFR22: no stack traces or internal identifiers
+    expect(res.payload).not.toContain('at ');
+    // NFR22: no body/ prefix paths leaking schema internals
+    expect(res.payload).not.toContain('body/');
+  });
+
+  it('accepts 1-char text (AC #4)', async () => {
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/todos',
+      payload: { text: 'a' },
+    });
+    expect(res.statusCode).toBe(201);
+  });
+
+  it('accepts 500-char text (AC #4)', async () => {
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/todos',
+      payload: { text: 'a'.repeat(500) },
+    });
+    expect(res.statusCode).toBe(201);
+  });
+
+  it('persists the todo — appears in subsequent GET (AC #2)', async () => {
+    const createRes = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/todos',
+      payload: { text: 'persist check' },
+    });
+    const created = createRes.json();
+
+    const listRes = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/v1/todos',
+    });
+    const list = listRes.json();
+    expect(
+      list.todos.some((t: { id: string; text: string }) => t.id === created.id && t.text === 'persist check'),
+    ).toBe(true);
+  });
+
+  it('rejects non-JSON body with 400 (AC #3)', async () => {
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/todos',
+      headers: { 'content-type': 'text/plain' },
+      payload: 'hello',
+    });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('rejects malformed JSON body with 400 (not 500)', async () => {
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/todos',
+      headers: { 'content-type': 'application/json' },
+      payload: '{broken',
+    });
+    expect(res.statusCode).toBe(400);
+    const body = res.json();
+    expect(body.error.code).toBe('BAD_REQUEST');
+    expect(body.error.message).toBe('Invalid request.');
+  });
+
+  it('returns bare object, not wrapped in data/todo (AC #1)', async () => {
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/todos',
+      payload: { text: 'bare object check' },
+    });
+    const body = res.json();
+    expect(body.data).toBeUndefined();
+    expect(body.todo).toBeUndefined();
+    expect(body.id).toBeDefined();
+    expect(body.text).toBe('bare object check');
   });
 });
