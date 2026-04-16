@@ -7,7 +7,7 @@ import { errorHandler } from './errorHandler.js';
 
 const app = Fastify({
   logger: true,
-  ajv: { customOptions: { coerceTypes: false } },
+  ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
 }).withTypeProvider<TypeBoxTypeProvider>();
 
 await app.register(helmet);

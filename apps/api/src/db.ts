@@ -14,6 +14,8 @@ export type OpenDb = {
   listTodos: Statement<[], DbTodo>;
   getTodoById: Statement<[string], DbTodo>;
   createTodo: Statement<[string, string, number], unknown>;
+  updateTodoCompletion: Statement<[number, string], unknown>;
+  deleteTodo: Statement<[string], unknown>;
   close(): void;
 };
 
@@ -33,12 +35,20 @@ export function openDb(dbPath: string): OpenDb {
   const createTodo = db.prepare<[string, string, number]>(
     'INSERT INTO todos (id, text, completed, created_at) VALUES (?, ?, 0, ?)',
   );
+  const updateTodoCompletion = db.prepare<[number, string]>(
+    'UPDATE todos SET completed = ? WHERE id = ?',
+  );
+  const deleteTodo = db.prepare<[string]>(
+    'DELETE FROM todos WHERE id = ?',
+  );
 
   return {
     db,
     listTodos,
     getTodoById,
     createTodo,
+    updateTodoCompletion,
+    deleteTodo,
     close() {
       db.close();
     },
@@ -64,4 +74,21 @@ export function createTodoWire(
 ): Todo {
   db.createTodo.run(params.id, params.text, params.createdAt);
   return { id: params.id, text: params.text, completed: false, createdAt: params.createdAt };
+}
+
+export function updateTodoCompletionWire(
+  db: OpenDb,
+  id: string,
+  completed: boolean,
+): Todo | null {
+  const result = db.updateTodoCompletion.run(completed ? 1 : 0, id);
+  if (result.changes === 0) return null;
+  const row = db.getTodoById.get(id) as DbTodo | undefined;
+  if (!row) return null;
+  return toWireTodo(row);
+}
+
+export function deleteTodoById(db: OpenDb, id: string): boolean {
+  const result = db.deleteTodo.run(id);
+  return result.changes > 0;
 }

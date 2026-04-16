@@ -28,13 +28,75 @@ h1 { font-size: 1.5rem; margin: 0 0 1rem; }
 }
 
 .todo {
+  display: flex;
+  flex-direction: column;
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--color-muted);
 }
 
-.todo--completed {
+.todo__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.todo__label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  min-height: 44px;             /* NFR15 tap target */
+  flex: 1;
+  min-width: 0;
+}
+
+.todo__checkbox {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  cursor: pointer;
+  accent-color: var(--color-focus);
+}
+
+.todo__text {
+  flex: 1;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.todo--completed .todo__text {
   text-decoration: line-through;
+  color: var(--color-muted);     /* #6b6b6b on #fff = ~5.7:1 — passes 4.5:1 */
+}
+
+.todo__delete {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;                /* NFR15 tap target */
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  font-family: inherit;
   color: var(--color-muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.todo__delete:hover {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.todo__delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.todo__error {
+  color: var(--color-error);
+  font-size: 0.875rem;
+  margin: 0.25rem 0 0 2.75rem;  /* align with text, past the checkbox */
 }
 
 .todo-list__empty,
@@ -43,6 +105,46 @@ h1 { font-size: 1.5rem; margin: 0 0 1rem; }
 }
 
 .todo-list__error p { color: var(--color-error); margin: 0 0 0.5rem; }
+
+/* Screen-reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* New todo form */
+.new-todo-form {
+  margin-bottom: 1rem;
+}
+
+.new-todo-form__input {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  border: 1px solid var(--color-muted);
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.new-todo-form__input::placeholder {
+  color: var(--color-muted);
+}
+
+.new-todo-form__error {
+  color: var(--color-error);
+  font-size: 0.875rem;
+  margin: 0.5rem 0 0;
+}
 
 button:focus-visible,
 :focus-visible {

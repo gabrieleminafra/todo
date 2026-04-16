@@ -16,6 +16,12 @@ export const CreateTodoBodySchema = Type.Object({
 });
 export type CreateTodoBody = Static<typeof CreateTodoBodySchema>;
 
+export const UpdateTodoBodySchema = Type.Object(
+  { completed: Type.Boolean() },
+  { additionalProperties: false },
+);
+export type UpdateTodoBody = Static<typeof UpdateTodoBodySchema>;
+
 export const ErrorSchema = Type.Object({
   error: Type.Object({ code: Type.String(), message: Type.String() }),
 });

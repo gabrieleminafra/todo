@@ -7,10 +7,20 @@ import { AppError } from './errors.js';
 import { errorHandler } from './errorHandler.js';
 import { uuidv7 } from './ids.js';
 
+async function seedTodo(app: FastifyInstance, text = 'test todo') {
+  const res = await app.inject({
+    method: 'POST',
+    url: '/api/v1/todos',
+    payload: { text },
+  });
+  expect(res.statusCode).toBe(201);
+  return res.json() as { id: string; text: string; completed: boolean; createdAt: number };
+}
+
 async function buildTestApp(): Promise<{ app: FastifyInstance; db: OpenDb }> {
   const app = Fastify({
     logger: false,
-    ajv: { customOptions: { coerceTypes: false } },
+    ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
   }).withTypeProvider<TypeBoxTypeProvider>();
   const db = openDb(':memory:');
 
@@ -246,5 +256,140 @@ describe('POST /api/v1/todos', () => {
     expect(body.todo).toBeUndefined();
     expect(body.id).toBeDefined();
     expect(body.text).toBe('bare object check');
+  });
+});
+
+describe('PATCH /api/v1/todos/:id', () => {
+  let ctx: { app: FastifyInstance; db: OpenDb };
+
+  beforeEach(async () => {
+    ctx = await buildTestApp();
+  });
+
+  afterEach(async () => {
+    ctx.db.close();
+    await ctx.app.close();
+  });
+
+  it('toggles active todo to completed (AC #1)', async () => {
+    const todo = await seedTodo(ctx.app);
+    const res = await ctx.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/todos/${todo.id}`,
+      payload: { completed: true },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.id).toBe(todo.id);
+    expect(body.completed).toBe(true);
+    expect(body.text).toBe(todo.text);
+    expect(typeof body.createdAt).toBe('number');
+  });
+
+  it('reverts completed todo to active (AC #2)', async () => {
+    const todo = await seedTodo(ctx.app);
+    await ctx.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/todos/${todo.id}`,
+      payload: { completed: true },
+    });
+    const res = await ctx.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/todos/${todo.id}`,
+      payload: { completed: false },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().completed).toBe(false);
+  });
+
+  it('persists the update — appears in subsequent GET (AC #1)', async () => {
+    const todo = await seedTodo(ctx.app);
+    await ctx.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/todos/${todo.id}`,
+      payload: { completed: true },
+    });
+    const listRes = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/v1/todos',
+    });
+    const list = listRes.json();
+    const found = list.todos.find((t: { id: string }) => t.id === todo.id);
+    expect(found.completed).toBe(true);
+  });
+
+  it('returns 404 NOT_FOUND for unknown id (AC #4)', async () => {
+    const res = await ctx.app.inject({
+      method: 'PATCH',
+      url: '/api/v1/todos/nonexistent-id',
+      payload: { completed: true },
+    });
+    expect(res.statusCode).toBe(404);
+    const body = res.json();
+    expect(body.error.code).toBe('NOT_FOUND');
+    expect(body.error.message).toBe('Todo not found.');
+  });
+
+  it.each([
+    ['missing completed', {}],
+    ['wrong type', { completed: 'true' }],
+    ['extra field', { completed: true, text: 'edited' }],
+  ])('rejects %s with 400 VALIDATION_ERROR (AC #5)', async (_label, payload) => {
+    const todo = await seedTodo(ctx.app);
+    const res = await ctx.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/todos/${todo.id}`,
+      payload,
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('DELETE /api/v1/todos/:id', () => {
+  let ctx: { app: FastifyInstance; db: OpenDb };
+
+  beforeEach(async () => {
+    ctx = await buildTestApp();
+  });
+
+  afterEach(async () => {
+    ctx.db.close();
+    await ctx.app.close();
+  });
+
+  it('deletes a todo and returns 204 (AC #3)', async () => {
+    const todo = await seedTodo(ctx.app);
+    const res = await ctx.app.inject({
+      method: 'DELETE',
+      url: `/api/v1/todos/${todo.id}`,
+    });
+    expect(res.statusCode).toBe(204);
+    expect(res.payload).toBe('');
+  });
+
+  it('persists the deletion — absent in subsequent GET (AC #3)', async () => {
+    const todo = await seedTodo(ctx.app);
+    await ctx.app.inject({
+      method: 'DELETE',
+      url: `/api/v1/todos/${todo.id}`,
+    });
+    const listRes = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/v1/todos',
+    });
+    const list = listRes.json();
+    expect(list.todos.find((t: { id: string }) => t.id === todo.id)).toBeUndefined();
+  });
+
+  it('returns 404 NOT_FOUND for unknown id (AC #4)', async () => {
+    const res = await ctx.app.inject({
+      method: 'DELETE',
+      url: '/api/v1/todos/nonexistent-id',
+    });
+    expect(res.statusCode).toBe(404);
+    const body = res.json();
+    expect(body.error.code).toBe('NOT_FOUND');
+    expect(body.error.message).toBe('Todo not found.');
   });
 });

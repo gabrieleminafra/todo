@@ -37,7 +37,10 @@
 
 generated: 2026-04-15
 last_updated: 2026-04-16
-# last story-status update: 2-1-backend-post-api-v1-todos-with-validation-uuidv7-ids → done (code-review workflow)
+# last story-status update: 3-2-frontend-toggle-completion-with-optimistic-ui-non-color-state-indication → done (code-review workflow)
+# last story-status update: 3-3-frontend-delete-with-optimistic-removal-closing-the-keyboard-loop → ready-for-dev (create-story workflow)
+# last story-status update: 3-1-backend-patch-and-delete-endpoints-with-not-found-handling → done (code-review workflow)
+# last story-status update: 3-3-frontend-delete-with-optimistic-removal-closing-the-keyboard-loop → done (code-review workflow)
 project: todo
 project_key: NOKEY
 tracking_system: file-system
@@ -52,16 +55,16 @@ development_status:
   epic-1-retrospective: optional
 
   # Epic 2: Capturing Todos
-  epic-2: in-progress
+  epic-2: done
   2-1-backend-post-api-v1-todos-with-validation-uuidv7-ids: done
-  2-2-frontend-create-form-with-optimistic-ui-input-preservation: backlog
+  2-2-frontend-create-form-with-optimistic-ui-input-preservation: done
   epic-2-retrospective: optional
 
   # Epic 3: Managing Todos
-  epic-3: backlog
-  3-1-backend-patch-and-delete-endpoints-with-not-found-handling: backlog
-  3-2-frontend-toggle-completion-with-optimistic-ui-non-color-state-indication: backlog
-  3-3-frontend-delete-with-optimistic-removal-closing-the-keyboard-loop: backlog
+  epic-3: done
+  3-1-backend-patch-and-delete-endpoints-with-not-found-handling: done
+  3-2-frontend-toggle-completion-with-optimistic-ui-non-color-state-indication: done
+  3-3-frontend-delete-with-optimistic-removal-closing-the-keyboard-loop: done
   epic-3-retrospective: optional
 
   # Epic 4: Production-Quality Surface

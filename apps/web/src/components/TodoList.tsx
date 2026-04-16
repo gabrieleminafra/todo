@@ -1,4 +1,5 @@
 import { useTodos } from '../queries';
+import { TodoItem } from './TodoItem';
 
 export function TodoList() {
   const { data, isPending, isError, refetch } = useTodos();
@@ -23,12 +24,7 @@ export function TodoList() {
   return (
     <ul className="todo-list">
       {data.map(todo => (
-        <li
-          key={todo.id}
-          className={todo.completed ? 'todo todo--completed' : 'todo'}
-        >
-          {todo.text}
-        </li>
+        <TodoItem key={todo.id} todo={todo} />
       ))}
     </ul>
   );
