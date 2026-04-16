@@ -1,3 +1,10 @@
+import { TodoList } from './components/TodoList';
+
 export default function App() {
-  return <div id="app-root" />;
+  return (
+    <main id="app-root">
+      <h1>todo</h1>
+      <TodoList />
+    </main>
+  );
 }

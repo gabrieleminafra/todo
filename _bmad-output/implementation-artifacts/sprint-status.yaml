@@ -4,7 +4,7 @@
 # project_key: NOKEY
 # tracking_system: file-system
 # story_location: {project-root}/_bmad-output/implementation-artifacts
-# last status change: 1-2-backend-todos-table-list-endpoint-error-envelope → done (code review clean)
+# last status change: 1-3-frontend-list-rendering-with-empty-loading-error-states → done (code-review workflow)
 
 # STATUS DEFINITIONS:
 # ==================
@@ -36,8 +36,8 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: 2026-04-15
-last_updated: 2026-04-15
-# last story-status update: 1-2-backend-todos-table-list-endpoint-error-envelope → done
+last_updated: 2026-04-16
+# last story-status update: 2-1-backend-post-api-v1-todos-with-validation-uuidv7-ids → ready-for-dev
 project: todo
 project_key: NOKEY
 tracking_system: file-system
@@ -45,15 +45,15 @@ story_location: "{project-root}/_bmad-output/implementation-artifacts"
 
 development_status:
   # Epic 1: Foundation & Viewing Todos
-  epic-1: in-progress
+  epic-1: done
   1-1-monorepo-bootstrap-running-skeleton: done
   1-2-backend-todos-table-list-endpoint-error-envelope: done
-  1-3-frontend-list-rendering-with-empty-loading-error-states: backlog
+  1-3-frontend-list-rendering-with-empty-loading-error-states: done
   epic-1-retrospective: optional
 
   # Epic 2: Capturing Todos
-  epic-2: backlog
-  2-1-backend-post-api-v1-todos-with-validation-uuidv7-ids: backlog
+  epic-2: in-progress
+  2-1-backend-post-api-v1-todos-with-validation-uuidv7-ids: ready-for-dev
   2-2-frontend-create-form-with-optimistic-ui-input-preservation: backlog
   epic-2-retrospective: optional
 
