@@ -44,6 +44,8 @@ obj/
 coverage/
 .nyc_output/
 *.lcov
+test-results/
+playwright-report/
 
 # --- IDEs & Editors ---
 .vscode/*
